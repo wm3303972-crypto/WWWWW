@@ -1,0 +1,28 @@
+name: Plugin bauen
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: ZIP entpacken
+        run: unzip -oq NovaGuard.zip -d plugin
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Jar bauen
+        run: mvn -B package
+        working-directory: plugin
+      - uses: actions/upload-artifact@v7
+        with:
+          path: plugin/target/NovaGuard-*.jar
+          archive: false
+          if-no-files-found: error
